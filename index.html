@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Wish U all the best Julzss</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    background: black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Georgia, serif;
+    overflow: hidden;
+}
+
+/* ===== FIREWORKS ===== */
+canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+}
+
+/* ===== ENVELOPE ===== */
+.envelope {
+    position: absolute;
+    width: 360px;
+    height: 230px;
+    transition: transform 1.2s ease, opacity 1.2s ease;
+    z-index: 2;
+}
+
+.env-body {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(145deg, #e6dcff, #cbbcff);
+    border-radius: 10px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+
+.env-flap {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(145deg, #d5c8ff, #b9a8ff);
+    clip-path: polygon(0 0, 50% 60%, 100% 0);
+    transform-origin: top;
+    transition: transform 0.8s ease;
+    z-index: 3;
+}
+
+.star {
+    position: absolute;
+    top: 55%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 42px;
+    cursor: pointer;
+    z-index: 4;
+    filter: drop-shadow(0 0 8px gold);
+}
+
+/* ===== LETTER ===== */
+.letter {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, 90%) scale(0.25);
+    width: 300px;
+    height: 420px;
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            #ffffff 0px,
+            #ffffff 24px,
+            #e6e6e6 25px
+        );
+    border-radius: 6px;
+    padding: 30px 25px;
+    box-sizing: border-box;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+    opacity: 0;
+    z-index: 3;
+    transition:
+        transform 1.2s ease,
+        opacity 0.8s ease,
+        width 1.2s ease,
+        height 1.2s ease;
+}
+
+.letter h2 {
+    margin: 0 0 15px;
+    color: #4b3cc4;
+}
+
+.letter p {
+    font-size: 15px;
+    line-height: 25px;
+    color: #333;
+    white-space: pre-line;
+}
+
+/* ===== OPEN STATES ===== */
+.open .env-flap {
+    transform: rotateX(180deg);
+}
+
+.open .letter {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    width: 380px;
+    height: 520px;
+}
+
+.open.envelope-fall {
+    transform: translateY(300px) rotate(8deg);
+    opacity: 0;
+}
+</style>
+</head>
+
+<body>
+
+<!-- FIREWORKS -->
+<canvas id="canvas"></canvas>
+
+<!-- ENVELOPE -->
+<div class="envelope" id="envelope">
+    <div class="env-body"></div>
+    <div class="env-flap"></div>
+    <div class="star" id="star">💎</div>
+</div>
+
+<!-- LETTER -->
+<div class="letter" id="letter">
+    <h2>YEYOWN JULIE^^
+
+    </h2>
+    <p>
+Merry Christmass!!!
+Take this letter as an appreciation of our unexpected friendship. The past few months
+ as your friend have been great.I don’t hold 
+anything against you; you’ve been a wonderful experience^^ You’ve definitely made my 2025 
+much better and added a lot of unforgettable moments.As for what I feel about you,
+ I can’t change it suddenly, so just let me admire you in full silence until it slowly fades,
+ Ill be always here as your friend that you can reach out at 3am and prolly will immediately respond HEHE Advance Happy new year Julzz,
+Thank youuuu for the experience^^
+Wish you all the best, See ya around
+May your 2026 Filled with Love, Joy, And Hope
+                            -Fries
+
+
+    </p>
+</div>
+
+<script>
+/* ===== ENVELOPE LOGIC (UNCHANGED) ===== */
+const star = document.getElementById("star");
+const envelope = document.getElementById("envelope");
+
+star.addEventListener("click", () => {
+    document.body.classList.add("open");
+    setTimeout(() => envelope.classList.add("envelope-fall"), 300);
+});
+
+/* ===== FIREWORKS ===== */
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+let w, h, particles = [];
+
+function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resize);
+resize();
+
+function createFirework() {
+    const x = Math.random() * w;
+    const y = Math.random() * h * 0.6;
+    const color = `hsl(${Math.random() * 360},100%,60%)`;
+
+    for (let i = 0; i < 100; i++) {
+        particles.push({
+            x, y,
+            vx: (Math.random() - 0.5) * 6,
+            vy: (Math.random() - 0.5) * 6,
+            alpha: 1,
+            color
+        });
+    }
+}
+
+function update() {
+    ctx.fillStyle = "rgba(0,0,0,0.2)";
+    ctx.fillRect(0, 0, w, h);
+
+    particles = particles.filter(p => p.alpha > 0);
+    particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.05;
+        p.alpha -= 0.01;
+
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+    if (Math.random() < 0.04) createFirework();
+    requestAnimationFrame(update);
+}
+update();
+</script>
+
+</body>
+</html>
